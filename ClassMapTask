@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClassMap</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;
+  --border:rgba(255,255,255,.09);--text:#eef0f8;
+  --muted:rgba(238,240,248,.45);--accent:#6c63ff;
+  --accent2:#ff6b6b;--go:#3ecf8e;--warn:#f5a623;--blue:#4dabf7;--purple:#c084fc;
+  --shadow:0 8px 32px rgba(0,0,0,.55);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(108,99,255,.12),transparent 60%),radial-gradient(ellipse 60% 50% at 80% 80%,rgba(62,207,142,.08),transparent 55%);pointer-events:none}
+.hide{display:none!important}
+
+/* TOPBAR */
+.topbar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px 24px;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--border);background:rgba(15,17,23,.85);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:var(--accent);display:grid;place-items:center;font-family:'Bebas Neue';font-size:22px;color:#fff;box-shadow:0 4px 14px rgba(108,99,255,.5)}
+.brand-name{font-family:'Bebas Neue';font-size:24px;letter-spacing:2px}
+.brand-name em{color:var(--accent);font-style:normal}
+.bar-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* BUTTONS */
+.btn{font-family:'DM Sans';font-weight:600;border:none;cursor:pointer;border-radius:10px;padding:10px 18px;font-size:14px;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-accent{background:var(--accent);color:#fff;box-shadow:0 4px 16px rgba(108,99,255,.35)}
+.btn-accent:hover{background:#7c74ff;transform:translateY(-1px)}
+.btn-go{background:var(--go);color:#0a2a1c;box-shadow:0 4px 16px rgba(62,207,142,.3)}
+.btn-go:hover{background:#4de0a0}
+.btn-danger{background:var(--accent2);color:#fff;box-shadow:0 4px 14px rgba(255,107,107,.3)}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:#2c3150}
+.btn-purple{background:var(--purple);color:#fff;box-shadow:0 4px 14px rgba(192,132,252,.3)}
+.btn-purple:hover{background:#d09aff}
+.btn-sm{padding:7px 13px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:active{transform:scale(.97)}
+.btn-card{background:rgba(77,171,247,.15);color:var(--blue);border:1px solid rgba(77,171,247,.25)}
+.btn-card:hover{background:rgba(77,171,247,.25)}
+
+/* LOGIN */
+#view-login{position:relative;z-index:5;display:flex;align-items:flex-start;justify-content:center;min-height:calc(100vh - 67px);padding:60px 16px}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:40px 36px;width:100%;max-width:440px;box-shadow:var(--shadow)}
+.login-card h1{font-family:'Bebas Neue';font-size:52px;letter-spacing:3px;line-height:1;margin-bottom:6px}
+.login-card h1 span{color:var(--accent)}
+.login-sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+.seg{display:flex;gap:4px;background:var(--surface2);padding:4px;border-radius:12px;margin-bottom:22px}
+.seg button{flex:1;border:none;background:transparent;padding:10px;border-radius:9px;cursor:pointer;font-family:'DM Sans';font-weight:600;font-size:13px;color:var(--muted);transition:all .2s}
+.seg button.on{background:var(--accent);color:#fff;box-shadow:0 3px 12px rgba(108,99,255,.4)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;letter-spacing:.5px}
+.field input,.field textarea{width:100%;padding:14px 16px;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-family:'DM Mono';font-size:15px;outline:none;transition:border-color .2s}
+.field input:focus,.field textarea:focus{border-color:var(--accent)}
+.field input::placeholder,.field textarea::placeholder{color:rgba(238,240,248,.25)}
+.field textarea{resize:vertical;min-height:80px;font-size:13px;line-height:1.5}
+.code-input{text-transform:uppercase;letter-spacing:3px;font-size:20px!important;text-align:center}
+.login-err{color:var(--accent2);font-size:13px;margin-bottom:12px;font-weight:600;min-height:20px}
+
+/* MAP */
+#view-map{position:relative;z-index:5}
+.maphead{padding:18px 24px 12px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
+.maphead h2{font-family:'Bebas Neue';font-size:34px;letter-spacing:2px}
+.maphead .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.code-badge{font-family:'DM Mono';font-size:12px;font-weight:500;background:rgba(108,99,255,.15);border:1px solid rgba(108,99,255,.3);color:var(--accent);border-radius:8px;padding:5px 12px;letter-spacing:2px}
+
+/* TEACHER PANEL */
+.teacher-panel{margin:0 20px 16px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 18px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.t-grp{display:flex;align-items:center;gap:8px}
+.t-grp label{font-size:12px;color:var(--muted);font-weight:600}
+.t-grp input[type=number]{width:58px;padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Mono';font-size:14px;text-align:center;outline:none}
+.t-grp input[type=number]:focus{border-color:var(--accent)}
+.t-divider{width:1px;height:28px;background:var(--border);flex-shrink:0}
+.theme-swatches{display:flex;gap:6px}
+.swatch{width:26px;height:26px;border-radius:7px;cursor:pointer;border:2px solid transparent;transition:all .2s}
+.swatch.on,.swatch:hover{border-color:#fff;transform:scale(1.15)}
+
+/* BANNERS */
+.banners{padding:0 20px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.banner{border-radius:12px;padding:11px 16px;font-weight:600;font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.banner-help{background:rgba(255,107,107,.15);border:1px solid rgba(255,107,107,.3);color:#ff9a9a}
+.banner-card{background:rgba(77,171,247,.1);border:1px solid rgba(77,171,247,.25);color:var(--blue)}
+.banner-chat{background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.25);color:var(--go)}
+.banner-chat a{color:var(--go);font-weight:700;text-decoration:none}
+.banner-chat a:hover{text-decoration:underline}
+/* NEW STATION INVITE — shown to students */
+.banner-invite{background:rgba(192,132,252,.15);border:1px solid rgba(192,132,252,.4);color:var(--purple);animation:invitePulse 2s infinite}
+@keyframes invitePulse{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 4px rgba(192,132,252,.12)}}
+
+/* LEGEND */
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:0 24px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dot-open{background:rgba(238,240,248,.25)}.dot-busy{background:var(--warn)}
+.dot-done{background:var(--go)}.dot-help{background:var(--accent2)}.dot-card{background:var(--blue)}
+
+/* FLOOR */
+.floor{position:relative;margin:0 20px 24px;height:var(--floor-h,640px);min-height:580px;border-radius:20px;border:1.5px dashed rgba(255,255,255,.1);background:rgba(255,255,255,.02);padding:12px;overflow:visible}
+body.docked .floor{padding-bottom:250px}
+body.station-min .floor{padding-bottom:90px}
+
+/* STATIONS */
+.station{position:absolute;width:172px;background:var(--surface);border:1px solid var(--border);border-top:5px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 14px 12px;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer;transition:transform .15s,box-shadow .15s;user-select:none}
+.station:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.station.has-help{border-top-color:var(--accent2)!important;box-shadow:0 0 0 2px rgba(255,107,107,.3),0 8px 24px rgba(0,0,0,.4);animation:pulseHelp 1.4s infinite}
+.station.has-card{border-top-color:var(--blue)!important;box-shadow:0 0 0 2px rgba(77,171,247,.25),0 8px 24px rgba(0,0,0,.4)}
+.station.is-final{border-top-color:var(--go)!important;background:linear-gradient(160deg,rgba(62,207,142,.07),var(--surface))}
+.station.is-bonus{border-top-color:var(--purple)!important;background:linear-gradient(160deg,rgba(192,132,252,.07),var(--surface));animation:bonusGlow 2.5s infinite}
+@keyframes pulseHelp{0%,100%{box-shadow:0 0 0 2px rgba(255,107,107,.3),0 8px 24px rgba(0,0,0,.4)}50%{box-shadow:0 0 0 8px rgba(255,107,107,.08),0 8px 24px rgba(0,0,0,.4)}}
+@keyframes bonusGlow{0%,100%{box-shadow:0 0 0 2px rgba(192,132,252,.2),0 6px 20px rgba(0,0,0,.4)}50%{box-shadow:0 0 0 6px rgba(192,132,252,.08),0 6px 20px rgba(0,0,0,.4)}}
+@keyframes chipFlash{50%{opacity:.4}}
+.station-kicker{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:3px}
+.station-label{font-family:'DM Sans';font-weight:700;font-size:15px;line-height:1.2;margin-bottom:4px}
+.station.is-final .station-label{color:var(--go)}
+.station.is-bonus .station-label{color:var(--purple)}
+.station-task-preview{font-size:10px;color:var(--muted);line-height:1.4;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.station-occ{display:flex;flex-wrap:wrap;gap:4px;min-height:22px}
+.station-cnt{position:absolute;top:-9px;right:-9px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:2px 7px;box-shadow:0 2px 8px rgba(108,99,255,.5)}
+.station-del{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:6px;background:rgba(255,107,107,.15);border:none;cursor:pointer;display:grid;place-items:center;font-size:10px;color:var(--accent2);opacity:0;transition:opacity .2s}
+.station:hover .station-del{opacity:1}
+.station-edit{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:6px;background:rgba(108,99,255,.18);border:none;cursor:pointer;display:grid;place-items:center;font-size:11px;color:var(--accent);opacity:0;transition:opacity .2s}
+.station:hover .station-edit{opacity:1}
+
+/* CHIPS */
+.chip{font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.08);white-space:nowrap}
+.chip-busy{background:rgba(245,166,35,.18);color:var(--warn)}
+.chip-done{background:rgba(62,207,142,.18);color:var(--go)}
+.chip-help{background:rgba(255,107,107,.2);color:var(--accent2);animation:chipFlash 1s infinite}
+.chip-card{background:rgba(77,171,247,.18);color:var(--blue)}
+.chip-me{outline:2px solid var(--accent);outline-offset:1px}
+.chip-clickable{cursor:pointer}
+.chip-clickable:hover{outline:2px solid var(--accent)}
+
+/* DOCK */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;padding:10px 12px;pointer-events:none}
+.dock-sheet{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:18px 18px 14px 14px;width:100%;max-width:680px;padding:16px 20px 18px;box-shadow:0 -8px 40px rgba(0,0,0,.6);pointer-events:auto;backdrop-filter:blur(10px)}
+.dock-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:12px}
+.dock-num{font-family:'Bebas Neue';font-size:48px;line-height:1;color:var(--accent)}
+.dock-info{flex:1}
+.dock-info h3{font-family:'DM Sans';font-weight:700;font-size:20px}
+.dock-who{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
+.dock-banner{margin-top:7px;padding:8px 12px;border-radius:9px;font-size:12px;font-weight:600}
+.dock-banner.busy{background:rgba(245,166,35,.12);color:var(--warn)}
+.dock-banner.help{background:rgba(255,107,107,.12);color:var(--accent2)}
+.dock-banner.done{background:rgba(62,207,142,.12);color:var(--go)}
+.dock-banner.card{background:rgba(77,171,247,.1);color:var(--blue)}
+/* task card in dock */
+.dock-task-card{background:rgba(192,132,252,.1);border:1px solid rgba(192,132,252,.25);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13px;line-height:1.6;color:var(--text)}
+.dock-task-card .dtc-label{font-size:10px;font-weight:700;color:var(--purple);letter-spacing:1px;margin-bottom:4px}
+.dock-body{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.dock-body{grid-template-columns:1fr}}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions .btn{padding:10px 12px;font-size:12px;justify-content:center}
+.full{grid-column:1/-1}
+body.station-min .dock-body{display:none}
+body.station-min .dock-banner{display:none}
+body.station-min .dock-task-card{display:none}
+
+/* CHAT */
+.chatbox{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.03)}
+.chat-title{padding:9px 12px;font-size:11px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--border);background:rgba(255,255,255,.03)}
+.chat-log{flex:1;min-height:110px;max-height:190px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
+.chat-log::-webkit-scrollbar{width:4px}
+.chat-log::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+.msg{max-width:85%;padding:7px 11px;border-radius:12px;font-size:12px;line-height:1.4;word-break:break-word}
+.msg .mfrom{font-size:10px;font-weight:700;opacity:.6;display:block;margin-bottom:2px}
+.msg.them{align-self:flex-start;background:var(--surface2)}
+.msg.me{align-self:flex-end;background:var(--accent);color:#fff}
+.chat-empty{opacity:.35;font-size:12px;text-align:center;padding:20px 0;align-self:center}
+.chat-input{display:flex;gap:6px;padding:8px;border-top:1px solid var(--border)}
+.chat-input input{flex:1;padding:8px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:'DM Sans';font-size:13px;outline:none}
+.chat-input input:focus{border-color:var(--accent)}
+
+/* TEACHER CHAT */
+.tchat{position:fixed;right:16px;bottom:16px;width:310px;z-index:60;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.tchat-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.04);font-size:14px;font-weight:600}
+.tchat .chat-log{min-height:150px;max-height:240px}
+
+/* ── ADD STATION MODAL ── */
+.modal-overlay{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:32px 30px;width:100%;max-width:480px;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.modal-box h3{font-family:'Bebas Neue';font-size:28px;letter-spacing:2px;margin-bottom:4px}
+.modal-box .modal-sub{font-size:13px;color:var(--muted);margin-bottom:22px}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.modal-actions .btn{flex:1;justify-content:center}
+
+/* ── CLARIFICATION BOARD (fullscreen overlay for teacher) ── */
+.board-overlay{position:fixed;inset:0;z-index:90;background:#0d0f19;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px}
+.board-overlay h1{font-family:'Bebas Neue';font-size:48px;letter-spacing:4px;color:var(--accent2);margin-bottom:8px}
+.board-overlay .board-sub{font-size:16px;color:var(--muted);margin-bottom:40px}
+.board-grid{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;max-width:900px;width:100%}
+.board-card{background:var(--surface);border:1px solid rgba(255,107,107,.3);border-left:5px solid var(--accent2);border-radius:16px;padding:20px 24px;min-width:220px;flex:1;max-width:280px}
+.board-card .bc-name{font-family:'Bebas Neue';font-size:26px;letter-spacing:1px;color:var(--accent2)}
+.board-card .bc-station{font-size:12px;color:var(--muted);margin-top:2px;font-weight:600;letter-spacing:.5px}
+.board-close{position:absolute;top:20px;right:24px;font-size:14px}
+.board-empty{font-size:18px;color:var(--muted);text-align:center}
+
+/* ── STUDENT DASHBOARD ── */
+.dash-overlay{position:fixed;inset:0;z-index:90;background:#0d0f19;display:flex;flex-direction:column;padding:24px 28px 28px;overflow-y:auto;gap:16px}
+body.theme-cork .dash-overlay,body.theme-whiteboard .dash-overlay,body.theme-paper .dash-overlay{background:var(--bg)}
+.dash-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.dash-head h1{font-family:'Bebas Neue';font-size:40px;letter-spacing:3px;color:var(--go)}
+.dash-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.dash-close{flex-shrink:0}
+.dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 18px}
+.stat-card .stat-num{font-family:'Bebas Neue';font-size:34px;line-height:1}
+.stat-card .stat-lbl{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);margin-top:2px;text-transform:uppercase}
+.stat-card.s-active .stat-num{color:var(--warn)}
+.stat-card.s-done .stat-num{color:var(--go)}
+.stat-card.s-help .stat-num{color:var(--accent2)}
+.stat-card.s-idle .stat-num{color:var(--muted)}
+.dash-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.dash-cols{grid-template-columns:1fr}}
+.dash-pane{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;min-height:0}
+.dash-pane-title{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.dash-pill{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:1px 9px;font-size:11px;color:var(--text);font-weight:700}
+.dash-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:340px}
+.dash-list::-webkit-scrollbar{width:5px}
+.dash-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+/* student row */
+.drow{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:9px 12px}
+.drow-status{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.ds-busy{background:var(--warn)}.ds-done{background:var(--go)}.ds-help{background:var(--accent2)}.ds-idle{background:rgba(238,240,248,.3)}
+.drow-name{font-weight:700;font-size:14px;flex-shrink:0}
+.drow-where{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;flex-wrap:wrap;flex:1}
+.drow-where b{color:var(--text);font-weight:600}
+.drow-trail{font-family:'DM Mono';font-size:10px;color:var(--muted);opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.drow-tag{font-size:9px;font-weight:700;letter-spacing:.5px;padding:2px 6px;border-radius:999px;text-transform:uppercase;flex-shrink:0}
+.tag-busy{background:rgba(245,166,35,.18);color:var(--warn)}
+.tag-done{background:rgba(62,207,142,.18);color:var(--go)}
+.tag-help{background:rgba(255,107,107,.2);color:var(--accent2)}
+.tag-idle{background:rgba(255,255,255,.08);color:var(--muted)}
+.drow-card{font-size:11px}
+/* station row */
+.dst{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:9px 12px}
+.dst-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dst-name{font-weight:700;font-size:14px}
+.dst-count{font-size:11px;color:var(--muted);font-weight:700}
+.dst-occ{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.dst-empty{font-size:11px;opacity:.35;margin-top:4px}
+/* movement feed */
+.dash-feed-pane{max-height:260px}
+.dash-feed{display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:200px}
+.dash-feed::-webkit-scrollbar{width:5px}
+.dash-feed::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+.feed-row{display:flex;align-items:center;gap:8px;font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:7px 11px}
+.feed-row .f-name{font-weight:700;flex-shrink:0}
+.feed-row .f-move{color:var(--muted);flex:1}
+.feed-row .f-move b{color:var(--text);font-weight:600}
+.feed-row .f-time{font-family:'DM Mono';font-size:10px;color:var(--muted);opacity:.7;flex-shrink:0}
+.dash-empty{font-size:14px;color:var(--muted);text-align:center;padding:18px 0}
+
+/* THEMES */
+body.theme-cork{--bg:#8b5e2e;--surface:rgba(255,248,235,.95);--surface2:rgba(240,224,195,.8);--text:#2c1a08;--border:rgba(100,60,20,.2);--muted:rgba(44,26,8,.5);background:#a06830}
+body.theme-cork::before{display:none}
+body.theme-whiteboard{--bg:#f5f7fa;--surface:#fff;--surface2:#f0f2f7;--text:#1a1d2e;--border:rgba(0,0,0,.1);--muted:rgba(26,29,46,.5);background:#eef0f6}
+body.theme-whiteboard::before{display:none}
+body.theme-paper{--bg:#f2e8d0;--surface:rgba(255,252,244,.98);--surface2:rgba(236,222,190,.7);--text:#2a2118;--border:rgba(80,50,20,.15);--muted:rgba(42,33,24,.5);background:#f2e8d0;background-image:repeating-linear-gradient(0deg,transparent,transparent 26px,rgba(0,0,0,.04) 26px,rgba(0,0,0,.04) 27px)}
+body.theme-paper::before{display:none}
+body.theme-cork .chip,body.theme-whiteboard .chip,body.theme-paper .chip{background:rgba(0,0,0,.07);color:var(--text)}
+body.theme-cork .chip-busy,body.theme-whiteboard .chip-busy,body.theme-paper .chip-busy{background:rgba(180,110,0,.12);color:#a06000}
+body.theme-cork .chip-done,body.theme-whiteboard .chip-done,body.theme-paper .chip-done{background:rgba(0,140,70,.12);color:#007040}
+body.theme-cork .chip-help,body.theme-whiteboard .chip-help,body.theme-paper .chip-help{background:rgba(200,40,40,.12);color:#b02020}
+body.theme-cork .chip-card,body.theme-whiteboard .chip-card,body.theme-paper .chip-card{background:rgba(40,100,220,.12);color:#1a60cc}
+body.theme-cork .station,body.theme-whiteboard .station,body.theme-paper .station{box-shadow:0 4px 16px rgba(0,0,0,.18)}
+body.theme-cork .floor,body.theme-whiteboard .floor,body.theme-paper .floor{border-color:rgba(0,0,0,.12);background:rgba(0,0,0,.02)}
+body.theme-cork .topbar,body.theme-whiteboard .topbar,body.theme-paper .topbar{background:rgba(255,255,255,.85)}
+body.theme-cork .brand-name,body.theme-whiteboard .brand-name,body.theme-paper .brand-name{color:var(--text)}
+body.theme-cork .code-badge,body.theme-whiteboard .code-badge,body.theme-paper .code-badge{background:rgba(108,99,255,.1);color:#5b52e0}
+body.theme-cork .modal-box,body.theme-whiteboard .modal-box,body.theme-paper .modal-box{background:var(--surface)}
+body.theme-cork .field input,body.theme-whiteboard .field input,body.theme-paper .field input,
+body.theme-cork .field textarea,body.theme-whiteboard .field textarea,body.theme-paper .field textarea{background:var(--surface2);color:var(--text)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">CM</div>
+    <div class="brand-name">Class<em>Map</em></div>
+  </div>
+  <div class="bar-right" id="barRight"></div>
+</div>
+
+<!-- ═══ LOGIN ═══ -->
+<section id="view-login">
+  <div class="login-card">
+    <h1>Class<span>Map</span></h1>
+    <p class="login-sub">Live classroom station tracking — everyone on the same map.</p>
+    <div class="seg">
+      <button id="segStudent" class="on">🎒 I'm a student</button>
+      <button id="segTeacher">📋 I'm the teacher</button>
+    </div>
+    <div id="studentFields">
+      <div class="field"><label>CLASS CODE</label>
+        <input id="codeInput" class="code-input" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label>YOUR NAME</label>
+        <input id="nameInput" placeholder="e.g. Alex" autocomplete="off"></div>
+    </div>
+    <div id="teacherFields" class="hide">
+      <div class="field"><label>YOUR NAME</label>
+        <input id="teacherNameInput" placeholder="e.g. Ms Johnson" autocomplete="off"></div>
+      <div class="field"><label>CLASS CODE — share this with students</label>
+        <input id="classCodeInput" class="code-input" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false"></div>
+    </div>
+    <div class="login-err" id="loginErr"></div>
+    <button class="btn btn-accent" style="width:100%;justify-content:center;font-size:15px;padding:14px" id="loginBtn">Enter Classroom →</button>
+  </div>
+</section>
+
+<!-- ═══ MAP ═══ -->
+<section id="view-map" class="hide">
+  <div class="maphead">
+    <div><h2 id="mapTitle">The Classroom</h2><div class="sub" id="mapSub"></div></div>
+    <span class="code-badge" id="mapCodeBadge">CODE: —</span>
+  </div>
+
+  <!-- Teacher controls -->
+  <div id="teacherPanel" class="teacher-panel hide">
+    <div class="t-grp"><label>THEME</label><div class="theme-swatches" id="themeSwatches"></div></div>
+    <div class="t-divider"></div>
+    <div class="t-grp">
+      <label>STATIONS</label>
+      <input type="number" id="numStations" min="2" max="12" value="6">
+      <button class="btn btn-accent btn-sm" id="applyNum">Apply</button>
+    </div>
+    <div class="t-divider"></div>
+    <div class="t-grp">
+      <button class="btn btn-go btn-sm" id="showDashBtn">📊 Dashboard</button>
+      <button class="btn btn-purple btn-sm" id="addBonusBtn">＋ Add Station</button>
+      <button class="btn btn-ghost btn-sm" id="showBoardBtn">📋 Clarification Board</button>
+    </div>
+    <div class="t-divider"></div>
+    <div class="t-grp">
+      <button class="btn btn-ghost btn-sm" id="editTitleBtn">✏️ Rename</button>
+      <button class="btn btn-ghost btn-sm" id="clearHelp">Clear clarif.</button>
+      <button class="btn btn-ghost btn-sm" id="clearCards">Clear cards</button>
+      <button class="btn btn-ghost btn-sm" id="resetAll" style="color:var(--accent2)">🗑 Reset</button>
+    </div>
+  </div>
+
+  <!-- Banners -->
+  <div class="banners">
+    <div id="helpBanner"   class="banner banner-help  hide"></div>
+    <div id="cardBanner"   class="banner banner-card  hide"></div>
+    <div id="chatBanner"   class="banner banner-chat  hide"></div>
+    <div id="inviteBanner" class="banner banner-invite hide"></div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <span><i class="dot dot-open"></i> Open</span>
+    <span><i class="dot dot-busy"></i> Working</span>
+    <span><i class="dot dot-done"></i> Finished</span>
+    <span id="legendHelp" class="hide"><i class="dot dot-help"></i> Clarification required</span>
+    <span><i class="dot dot-card"></i> Card requested</span>
+  </div>
+
+  <div class="floor" id="floor"></div>
+</section>
+
+<!-- ═══ STUDENT DOCK ═══ -->
+<div id="taskDock" class="dock hide">
+  <div class="dock-sheet">
+    <div class="dock-head">
+      <div class="dock-num" id="dNum">1</div>
+      <div class="dock-info">
+        <h3 id="dName">Station One</h3>
+        <div class="dock-who" id="dWho">You</div>
+        <div id="dBanner" class="dock-banner busy"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="minBtn">— Minimise</button>
+    </div>
+    <!-- Task card (shown when station has one) -->
+    <div id="dockTaskCard" class="dock-task-card hide">
+      <div class="dtc-label">📋 TASK</div>
+      <div id="dockTaskText"></div>
+    </div>
+    <div class="dock-body">
+      <div class="actions">
+        <button class="btn btn-accent full" id="aWork">📍 I'm working here</button>
+        <button class="btn btn-danger full" id="aHelp">❓ Clarification required</button>
+        <button class="btn btn-card" id="aCardMe">🃏 I need a card</button>
+        <button class="btn btn-card" id="aCardGroup">🃏 We need a card</button>
+        <button class="btn btn-go full" id="aDone">✅ Finished!</button>
+        <button class="btn btn-ghost" id="aNext">➡ Next task</button>
+        <button class="btn btn-ghost" id="aLeave">← Leave</button>
+      </div>
+      <div class="chatbox">
+        <div class="chat-title">💬 Chat with teacher</div>
+        <div class="chat-log" id="chatLog"></div>
+        <div class="chat-input">
+          <input id="chatText" placeholder="Message your teacher…" maxlength="300">
+          <button class="btn btn-accent btn-sm" id="chatSend">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TEACHER CHAT ═══ -->
+<div id="teacherChat" class="tchat hide">
+  <div class="tchat-head">
+    <span>💬 <b id="tChatName">Student</b></span>
+    <button class="btn btn-ghost btn-sm" id="tChatClose">✕</button>
+  </div>
+  <div class="chat-log" id="tChatLog"></div>
+  <div class="chat-input">
+    <input id="tChatText" placeholder="Reply…" maxlength="300">
+    <button class="btn btn-accent btn-sm" id="tChatSend">Send</button>
+  </div>
+</div>
+
+<!-- ═══ ADD BONUS STATION MODAL ═══ -->
+<div id="addStationModal" class="modal-overlay hide">
+  <div class="modal-box">
+    <h3>➕ Add Bonus Station</h3>
+    <p class="modal-sub">Students will be automatically invited to join this station.</p>
+    <div class="field"><label>STATION NAME</label>
+      <input id="bonusName" placeholder="e.g. Extension Challenge" maxlength="40" autocomplete="off"></div>
+    <div class="field"><label>TASK CARD (shown to students at this station)</label>
+      <textarea id="bonusTask" placeholder="Describe the task students should complete here…" maxlength="500"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelBonusBtn">Cancel</button>
+      <button class="btn btn-purple" id="saveBonusBtn">🚀 Push to class</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CLARIFICATION BOARD ═══ -->
+<div id="boardOverlay" class="board-overlay hide">
+  <button class="btn btn-ghost btn-sm board-close" id="closeBoardBtn">✕ Close</button>
+  <h1>CLARIFICATION REQUIRED</h1>
+  <p class="board-sub" id="boardSub">Students needing clarification from the teacher</p>
+  <div class="board-grid" id="boardGrid"></div>
+</div>
+
+<!-- ═══ STUDENT DASHBOARD ═══ -->
+<div id="dashOverlay" class="dash-overlay hide">
+  <div class="dash-head">
+    <div>
+      <h1 id="dashTitle">CLASS DASHBOARD</h1>
+      <p class="dash-sub" id="dashSub">Live view of every student and where they are</p>
+    </div>
+    <button class="btn btn-ghost btn-sm dash-close" id="closeDashBtn">✕ Close</button>
+  </div>
+
+  <!-- summary stat cards -->
+  <div class="dash-stats" id="dashStats"></div>
+
+  <div class="dash-cols">
+    <!-- left: students -->
+    <div class="dash-pane">
+      <div class="dash-pane-title">👥 Students <span id="dashCount" class="dash-pill">0</span></div>
+      <div class="dash-list" id="dashStudents"></div>
+    </div>
+    <!-- right: stations -->
+    <div class="dash-pane">
+      <div class="dash-pane-title">📍 Stations</div>
+      <div class="dash-list" id="dashStations"></div>
+    </div>
+  </div>
+
+  <!-- recent movement feed -->
+  <div class="dash-pane dash-feed-pane">
+    <div class="dash-pane-title">🔄 Recent movement</div>
+    <div class="dash-feed" id="dashFeed"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     FIREBASE SETUP  ·  EDIT THE CONFIG BELOW, THEN HOST THIS FILE
+     ────────────────────────────────────────────────────────────────
+     1. Go to https://console.firebase.google.com  →  Add project
+        (turn OFF Google Analytics, you don't need it).
+     2. In the project, click the </> "Web" icon to register an app.
+        Give it any nickname, click "Register app". You'll see a
+        firebaseConfig = { ... } block — copy the VALUES into FB_CONFIG below.
+     3. Left menu → Build → Realtime Database → "Create Database".
+        Pick a location, then choose "Start in TEST MODE" for now.
+        (Test mode = anyone with the link can read/write. Fine for a
+         classroom for ~30 days. See the note at the bottom of this file
+         to lock it down later.)
+     4. Host this file for free: drag it onto https://app.netlify.com/drop
+        (or use Vercel / GitHub Pages). Share that link with students.
+     That's it — no app, no login, works on any phone.
+     ════════════════════════════════════════════════════════════════ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, get, set, remove, query, orderByKey, startAt, endAt }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const FB_CONFIG = {
+  apiKey: " AIzaSyCKzHkZQWi6pkInR0fktQF8xXTfrA1OY-E ",
+  authDomain: " classmap-85e44.firebaseapp.com ",
+  databaseURL: "https://classmap-85e44-default-rtdb.asia-southeast1.firebasedatabase.app",   // e.g. https://yourproj-default-rtdb.firebaseio.com
+  projectId: "classmap-85e44",
+  storageBucket: "classmap-85e44.firebasestorage.app",
+  messagingSenderId: "408805807725",
+  appId: "1:408805807725:web:c6821f092c5b6123035164"
+};
+
+
+
+// Firebase keys cannot contain  . # $ [ ] /  — encode the app's colon keys.
+const enc = k => encodeURIComponent(k).replace(/\./g,'%2E');
+let _db=null, _fbReady=false, _fbError='';
+try{
+  if(String(FB_CONFIG.apiKey).startsWith('PASTE_')){
+    _fbError='Firebase config not filled in yet.';
+  } else {
+    const app=initializeApp(FB_CONFIG);
+    _db=getDatabase(app);
+    _fbReady=true;
+  }
+}catch(e){ _fbError=e&&e.message?e.message:'Firebase init failed.'; }
+
+// Expose a tiny async API for the main (classic) script below.
+window.__cmDB = {
+  ready:()=>_fbReady,
+  error:()=>_fbError,
+  async get(key){
+    if(!_fbReady) throw new Error('fb-not-ready');
+    const snap=await get(ref(_db,'classmap/'+enc(key)));
+    return snap.exists()?snap.val():null;
+  },
+  async set(key,val){
+    if(!_fbReady) throw new Error('fb-not-ready');
+    await set(ref(_db,'classmap/'+enc(key)),val);
+  },
+  async del(key){
+    if(!_fbReady) throw new Error('fb-not-ready');
+    await remove(ref(_db,'classmap/'+enc(key)));
+  },
+  async list(prefix){
+    if(!_fbReady) throw new Error('fb-not-ready');
+    // Range query over encoded keys sharing the prefix.
+    const lo=enc(prefix), hi=lo+'\uf8ff';
+    const q=query(ref(_db,'classmap'),orderByKey(),startAt(lo),endAt(hi));
+    const snap=await get(q);
+    const out=[];
+    if(snap.exists())snap.forEach(c=>{ out.push(decodeURIComponent(c.key)); });
+    return out;
+  }
+};
+window.dispatchEvent(new Event('cm-db-ready'));
+</script>
+
+<script>
+/* ─── STORAGE (Firebase-backed, with in-memory + localStorage cache) ─── */
+const _mem = {};
+// null = untested, true = backend reachable, false = backend failing/unconfigured
+let _sharedOK = null;
+
+function _db(){ return (typeof window!=='undefined') ? window.__cmDB : null; }
+function fbReady(){ const d=_db(); return !!(d&&d.ready&&d.ready()); }
+function fbError(){ const d=_db(); return d&&d.error?d.error():''; }
+
+async function sGet(key){
+  const d=_db();
+  if(d&&d.ready&&d.ready()){
+    try{
+      const v=await d.get(key);
+      _sharedOK=true;
+      if(v!==null&&v!==undefined){ _mem[key]=JSON.stringify(v); return v; }
+      return _mem[key]!==undefined ? JSON.parse(_mem[key]) : null;
+    }catch(e){ _sharedOK=false; }
+  } else { _sharedOK=false; }
+  // cache fallback (same-device only) so the UI still works if FB is down
+  try{ const lv=localStorage.getItem('cm_'+key); if(lv!==null){_mem[key]=lv;return JSON.parse(lv);} }catch(e){}
+  return _mem[key]!==undefined ? JSON.parse(_mem[key]) : null;
+}
+async function sSet(key,val){
+  _mem[key]=JSON.stringify(val);
+  try{ localStorage.setItem('cm_'+key,_mem[key]); }catch(e){}
+  const d=_db();
+  if(d&&d.ready&&d.ready()){
+    try{ await d.set(key,val); _sharedOK=true; }catch(e){ _sharedOK=false; }
+  } else { _sharedOK=false; }
+}
+async function sDel(key){
+  delete _mem[key];
+  try{ localStorage.removeItem('cm_'+key); }catch(e){}
+  const d=_db();
+  if(d&&d.ready&&d.ready()){ try{ await d.del(key); }catch(e){} }
+}
+async function sList(prefix){
+  const keys=new Set();
+  const d=_db();
+  if(d&&d.ready&&d.ready()){
+    try{ (await d.list(prefix)).forEach(k=>keys.add(k)); _sharedOK=true; }catch(e){ _sharedOK=false; }
+  }
+  // merge local cache so freshly-written keys appear immediately
+  try{ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('cm_'+prefix))keys.add(k.slice(3));} }catch(e){}
+  for(const k in _mem){ if(k.startsWith(prefix))keys.add(k); }
+  return Array.from(keys);
+}
+
+/* ─── UTILS ─── */
+const $  = s => document.querySelector(s);
+const show = id => ['view-login','view-map'].forEach(v=>$('#'+v).classList.toggle('hide',v!==id));
+const esc  = t => (t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ─── KEYS ─── */
+let classCode = '';
+const K_CFG   = ()  => 'cfg:'+classCode;
+const K_BONUS = ()  => 'bonus:'+classCode;   // [{id,name,task,ts}]
+const K_INVITE= ()  => 'invite:'+classCode;  // {bonusId, ts} — latest invite
+const kStu    = n   => 'stu:'+classCode+':'+n;
+const kChat   = n   => 'chat:'+classCode+':'+n;
+const kMove   = n   => 'move:'+classCode+':'+n;   // [{from,to,fromLabel,toLabel,ts}]
+const kCode   = c   => 'code:'+c;
+
+/* ─── STATE ─── */
+let me={name:null,isTeacher:false};
+let cfg={numStations:6,theme:'dark',title:'The Classroom',stationNames:{}};
+let bonusStations=[];   // [{id,name,task,ts}]
+let lastInviteId=null;  // track which invite we've seen
+let current={idx:null,isBonus:false};
+let poll=null,chatTarget=null,lastChatSig='';
+
+/* ─── LABELS ─── */
+const WORDS=['One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
+function defaultStationLabel(idx,total){return idx===total?'You DO 🎯':'Station '+(WORDS[idx-1]||idx);}
+function stationLabel(idx,total){
+  const custom=cfg.stationNames&&cfg.stationNames[idx];
+  return (custom&&String(custom).trim())?custom:defaultStationLabel(idx,total);
+}
+function stationKicker(idx,total){return idx===total?'FINAL · ACHIEVE':'STATION '+idx;}
+
+/* ─── THEMES ─── */
+const THEMES=[
+  {id:'dark',      name:'Dark',       sw:'#1a1d27'},
+  {id:'cork',      name:'Cork',       sw:'#a06830'},
+  {id:'whiteboard',name:'Whiteboard', sw:'#f5f7fa'},
+  {id:'paper',     name:'Paper',      sw:'#f2e8d0'},
+];
+function applyTheme(t){
+  const b=document.body;
+  THEMES.forEach(th=>b.classList.remove('theme-'+th.id));
+  if(t&&t!=='dark')b.classList.add('theme-'+t);
+  cfg.theme=t||'dark';
+}
+
+function genCode(){return Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');}
+
+/* ─── SEGMENT ─── */
+$('#segStudent').onclick=()=>{me.isTeacher=false;$('#segStudent').classList.add('on');$('#segTeacher').classList.remove('on');$('#studentFields').classList.remove('hide');$('#teacherFields').classList.add('hide');};
+$('#segTeacher').onclick=()=>{me.isTeacher=true;$('#segTeacher').classList.add('on');$('#segStudent').classList.remove('on');$('#studentFields').classList.add('hide');$('#teacherFields').classList.remove('hide');if(!$('#classCodeInput').value)$('#classCodeInput').value=genCode();};
+['codeInput','classCodeInput'].forEach(id=>{$('#'+id).addEventListener('input',function(){this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'');});});
+
+/* ─── LOGIN ─── */
+$('#loginBtn').onclick=doLogin;
+['nameInput','codeInput','teacherNameInput','classCodeInput'].forEach(id=>{const el=$('#'+id);if(el)el.onkeydown=e=>{if(e.key==='Enter')doLogin();};});
+
+async function doLogin(){
+  const err=$('#loginErr'); err.textContent='';
+  if(me.isTeacher){
+    const tName=$('#teacherNameInput').value.trim();
+    if(!tName){err.textContent='Please enter your name.';return;}
+    const code=$('#classCodeInput').value.trim().toUpperCase();
+    if(code.length<4){err.textContent='Class code must be at least 4 characters.';return;}
+    classCode=code; me.name=tName; me.isTeacher=true;
+    await sSet(kCode(code),{teacher:tName,ts:Date.now()});
+    const stored=await sGet(K_CFG());
+    if(stored) cfg=Object.assign(cfg,stored); else await sSet(K_CFG(),cfg);
+    const storedBonus=await sGet(K_BONUS());
+    if(storedBonus) bonusStations=storedBonus;
+    applyTheme(cfg.theme);
+    enterMap();
+  } else {
+    const code=$('#codeInput').value.trim().toUpperCase();
+    const name=$('#nameInput').value.trim();
+    if(code.length<4){err.textContent='Enter your class code.';return;}
+    if(!name){err.textContent='Enter your name.';return;}
+    let codeRec=await sGet(kCode(code));
+    if(!codeRec){
+      // The shared store can lag right after the teacher creates the code — retry once.
+      await new Promise(r=>setTimeout(r,600));
+      codeRec=await sGet(kCode(code));
+    }
+    if(!codeRec){
+      if(!fbReady()){
+        const e2=fbError()||'';
+        err.textContent=/not filled in/i.test(e2)
+          ? '⚙️ This page isn\u2019t set up yet — the teacher needs to add the Firebase config.'
+          : '⚠️ Can\u2019t reach the classroom database right now. Check your internet and try again.';
+      } else if(_sharedOK===false){
+        err.textContent='⚠️ Can\u2019t reach the classroom database right now. Check your internet and try again.';
+      } else {
+        err.textContent='❌ Code not found. Double-check it with your teacher — the code is case-insensitive.';
+      }
+      return;
+    }
+    classCode=code; me.name=name; me.isTeacher=false;
+    const stored=await sGet(K_CFG());
+    if(stored) cfg=Object.assign(cfg,stored);
+    const storedBonus=await sGet(K_BONUS());
+    if(storedBonus) bonusStations=storedBonus;
+    applyTheme(cfg.theme);
+    const existing=await sGet(kStu(name));
+    if(!existing) await sSet(kStu(name),{name,station:null,status:'idle',card:'none',ts:Date.now()});
+    // track current invite so we don't immediately re-show it
+    const inv=await sGet(K_INVITE());
+    if(inv) lastInviteId=inv.bonusId;
+    enterMap();
+  }
+}
+
+/* ─── TOPBAR ─── */
+function renderBar(){
+  $('#barRight').innerHTML=me.name
+    ?`<span style="font-size:12px;font-weight:600;color:var(--muted)">${me.isTeacher?'📋 Teacher':'🎒 '+esc(me.name)}</span>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Log out</button>`:''
+  const lo=$('#logoutBtn'); if(!lo)return;
+  lo.onclick=()=>{
+    stopPoll(); me={name:null,isTeacher:false}; classCode=''; bonusStations=[]; lastInviteId=null;
+    const b=document.body; b.classList.remove('docked','station-min');
+    THEMES.forEach(t=>b.classList.remove('theme-'+t.id));
+    ['taskDock','teacherChat','addStationModal','boardOverlay','dashOverlay'].forEach(id=>$('#'+id).classList.add('hide'));
+    dashOpen=false;
+    chatTarget=null; show('view-login');
+    ['nameInput','codeInput','teacherNameInput','classCodeInput'].forEach(id=>{const el=$('#'+id);if(el)el.value='';});
+    $('#loginErr').textContent='';
+    me.isTeacher=false;
+    $('#segStudent').classList.add('on');$('#segTeacher').classList.remove('on');
+    $('#studentFields').classList.remove('hide');$('#teacherFields').classList.add('hide');
+  };
+}
+
+/* ─── ENTER MAP ─── */
+function enterMap(){
+  $('#mapTitle').textContent=cfg.title;
+  $('#mapSub').textContent=me.isTeacher?'Live view — students appear as they pick stations':'Tap a station on the map to start working';
+  $('#mapCodeBadge').textContent='CODE: '+classCode;
+  $('#teacherPanel').classList.toggle('hide',!me.isTeacher);
+  $('#legendHelp').classList.toggle('hide',!me.isTeacher);
+  if(me.isTeacher)buildThemeBar();
+  renderBar(); show('view-map'); refresh(); startPoll();
+}
+
+/* ─── THEME BAR ─── */
+function buildThemeBar(){
+  const bar=$('#themeSwatches'); bar.innerHTML='';
+  THEMES.forEach(t=>{
+    const b=document.createElement('div');
+    b.className='swatch'+(cfg.theme===t.id?' on':'');
+    b.title=t.name; b.style.background=t.sw;
+    b.onclick=async()=>{cfg.theme=t.id;applyTheme(t.id);await sSet(K_CFG(),cfg);buildThemeBar();};
+    bar.appendChild(b);
+  });
+  $('#numStations').value=cfg.numStations;
+}
+
+$('#applyNum').onclick=async()=>{
+  const n=Math.max(2,Math.min(12,parseInt($('#numStations').value)||6));
+  cfg.numStations=n;$('#numStations').value=n;await sSet(K_CFG(),cfg);refresh();
+};
+$('#editTitleBtn').onclick=async()=>{
+  const t=prompt('Classroom name:',cfg.title);
+  if(t&&t.trim()){cfg.title=t.trim();$('#mapTitle').textContent=cfg.title;await sSet(K_CFG(),cfg);}
+};
+$('#clearHelp').onclick=async()=>{
+  const keys=await sList('stu:'+classCode+':');
+  for(const k of keys){const s=await sGet(k);if(s&&s.status==='help'){s.status='busy';s.ts=Date.now();await sSet(k,s);}}
+  refresh();
+};
+$('#clearCards').onclick=async()=>{
+  const keys=await sList('stu:'+classCode+':');
+  for(const k of keys){const s=await sGet(k);if(s&&s.card&&s.card!=='none'){s.card='none';s.ts=Date.now();await sSet(k,s);}}
+  refresh();
+};
+$('#resetAll').onclick=async()=>{
+  if(!confirm('Remove all students from the map and clear bonus stations?'))return;
+  const keys=await sList('stu:'+classCode+':'); for(const k of keys) await sDel(k);
+  const chats=await sList('chat:'+classCode+':'); for(const k of chats) await sDel(k);
+  const moves=await sList('move:'+classCode+':'); for(const k of moves) await sDel(k);
+  bonusStations=[]; await sSet(K_BONUS(),[]);
+  await sDel(K_INVITE());
+  $('#teacherChat').classList.add('hide'); chatTarget=null; refresh();
+};
+
+/* ─── ADD BONUS STATION ─── */
+$('#addBonusBtn').onclick=()=>{
+  $('#bonusName').value=''; $('#bonusTask').value='';
+  $('#addStationModal').classList.remove('hide');
+  setTimeout(()=>$('#bonusName').focus(),50);
+};
+$('#cancelBonusBtn').onclick=()=>$('#addStationModal').classList.add('hide');
+$('#saveBonusBtn').onclick=async()=>{
+  const NAME_MAX=40, TASK_MAX=500, MAX_BONUS=12;
+  const name=$('#bonusName').value.trim().slice(0,NAME_MAX);
+  const task=$('#bonusTask').value.trim().slice(0,TASK_MAX);
+  if(!name){$('#bonusName').focus();return;}
+  if(bonusStations.length>=MAX_BONUS){
+    alert('You can have at most '+MAX_BONUS+' added stations. Remove one before adding another.');
+    return;
+  }
+  const bonus={id:'b'+Date.now(),name,task,ts:Date.now()};
+  bonusStations.push(bonus);
+  await sSet(K_BONUS(),bonusStations);
+  // push invite so students get notified
+  await sSet(K_INVITE(),{bonusId:bonus.id,name:bonus.name,ts:Date.now()});
+  $('#addStationModal').classList.add('hide');
+  refresh();
+};
+
+/* ─── CLARIFICATION BOARD ─── */
+$('#showBoardBtn').onclick=showBoard;
+$('#closeBoardBtn').onclick=()=>$('#boardOverlay').classList.add('hide');
+
+async function showBoard(){
+  const keys=await sList('stu:'+classCode+':');
+  const helpers=[];
+  for(const k of keys){const s=await sGet(k);if(s&&s.status==='help')helpers.push(s);}
+  const grid=$('#boardGrid');
+  if(!helpers.length){
+    grid.innerHTML='<div class="board-empty">✅ No students currently need clarification.</div>';
+  } else {
+    grid.innerHTML=helpers.map(s=>{
+      // figure out if this is a bonus station
+      let stLabel;
+      if(typeof s.station==='string'&&s.station.startsWith('b')){
+        const b=bonusStations.find(x=>x.id===s.station);
+        stLabel=b?b.name:'Bonus Station';
+      } else {
+        stLabel=stationLabel(s.station,cfg.numStations);
+      }
+      return `<div class="board-card">
+        <div class="bc-name">${esc(s.name)}</div>
+        <div class="bc-station">📍 ${esc(stLabel)}</div>
+      </div>`;
+    }).join('');
+  }
+  $('#boardSub').textContent=helpers.length
+    ?`${helpers.length} student${helpers.length>1?'s':''} need${helpers.length===1?'s':''} clarification`
+    :'';
+  $('#boardOverlay').classList.remove('hide');
+}
+
+/* ─── STUDENT DASHBOARD ─── */
+let dashOpen=false;
+$('#showDashBtn').onclick=()=>{dashOpen=true;$('#dashOverlay').classList.remove('hide');renderDashboard();};
+$('#closeDashBtn').onclick=()=>{dashOpen=false;$('#dashOverlay').classList.add('hide');};
+
+function timeAgo(ts){
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<5)return 'just now';
+  if(s<60)return s+'s ago';
+  const m=Math.floor(s/60);
+  if(m<60)return m+'m ago';
+  const h=Math.floor(m/60);
+  return h+'h ago';
+}
+
+async function renderDashboard(){
+  // refresh config/bonus so labels are current
+  const fresh=await sGet(K_CFG()); if(fresh)cfg=Object.assign(cfg,fresh);
+  const fb=await sGet(K_BONUS()); if(fb)bonusStations=fb;
+  $('#dashTitle').textContent=(cfg.title||'Class').toUpperCase()+' · DASHBOARD';
+
+  // gather students + their movement logs
+  const keys=await sList('stu:'+classCode+':');
+  const students=[];
+  for(const k of keys){const s=await sGet(k);if(s&&s.name)students.push(s);}
+  students.sort((a,b)=>a.name.localeCompare(b.name));
+
+  // status helpers
+  const statusOf=s=>(s.station==null?'idle':(s.status||'busy'));
+  const counts={busy:0,done:0,help:0,idle:0};
+  students.forEach(s=>{counts[statusOf(s)]=(counts[statusOf(s)]||0)+1;});
+
+  // ── summary stats ──
+  $('#dashStats').innerHTML=`
+    <div class="stat-card"><div class="stat-num">${students.length}</div><div class="stat-lbl">Students</div></div>
+    <div class="stat-card s-active"><div class="stat-num">${counts.busy}</div><div class="stat-lbl">Working</div></div>
+    <div class="stat-card s-done"><div class="stat-num">${counts.done}</div><div class="stat-lbl">Finished</div></div>
+    <div class="stat-card s-help"><div class="stat-num">${counts.help}</div><div class="stat-lbl">Need clarif.</div></div>
+    <div class="stat-card s-idle"><div class="stat-num">${counts.idle}</div><div class="stat-lbl">Unplaced</div></div>`;
+  $('#dashCount').textContent=students.length;
+
+  // ── per-student rows (with movement trail) ──
+  const moveLogs={};
+  for(const s of students){moveLogs[s.name]=(await sGet(kMove(s.name)))||[];}
+
+  const slist=$('#dashStudents');
+  if(!students.length){
+    slist.innerHTML='<div class="dash-empty">No students have joined yet.</div>';
+  } else {
+    slist.innerHTML=students.map(s=>{
+      const st=statusOf(s);
+      const where=s.station==null?'<i>not placed</i>':'<b>'+esc(labelFor(s.station))+'</b>';
+      const log=moveLogs[s.name]||[];
+      const trail=log.slice(-4).map(m=>esc(m.toLabel)).join(' → ');
+      const moves=log.length;
+      const tag=st==='busy'?'tag-busy':st==='done'?'tag-done':st==='help'?'tag-help':'tag-idle';
+      const tagTxt=st==='busy'?'Working':st==='done'?'Done':st==='help'?'Clarif.':'Idle';
+      const card=(s.card&&s.card!=='none')?` <span class="drow-card" title="Card requested">🃏${s.card==='group'?' grp':''}</span>`:'';
+      return `<div class="drow">
+        <span class="drow-status ds-${st}"></span>
+        <span class="drow-name">${esc(s.name)}</span>
+        <span class="drow-where">📍 ${where}${card}
+          ${trail?`<span class="drow-trail">${moves} move${moves>1?'s':''}: ${trail}</span>`:''}
+        </span>
+        <span class="drow-tag ${tag}">${tagTxt}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // ── per-station occupancy ──
+  const byStation={};
+  students.forEach(s=>{if(s.station!=null)(byStation[s.station]=byStation[s.station]||[]).push(s);});
+  const rows=[];
+  for(let i=1;i<=cfg.numStations;i++)rows.push({id:i,name:stationLabel(i,cfg.numStations)});
+  bonusStations.forEach(b=>rows.push({id:b.id,name:b.name+' ✨'}));
+  $('#dashStations').innerHTML=rows.map(r=>{
+    const occ=byStation[r.id]||[];
+    const chips=occ.map(s=>{
+      const st=statusOf(s);
+      return `<span class="drow-tag ${st==='busy'?'tag-busy':st==='done'?'tag-done':st==='help'?'tag-help':'tag-idle'}">${esc(s.name)}</span>`;
+    }).join('');
+    return `<div class="dst">
+      <div class="dst-top"><span class="dst-name">${esc(r.name)}</span><span class="dst-count">${occ.length} student${occ.length===1?'':'s'}</span></div>
+      ${occ.length?`<div class="dst-occ">${chips}</div>`:'<div class="dst-empty">empty</div>'}
+    </div>`;
+  }).join('');
+
+  // ── recent movement feed (merged + sorted) ──
+  const events=[];
+  for(const s of students){
+    (moveLogs[s.name]||[]).forEach(m=>events.push({name:s.name,...m}));
+  }
+  events.sort((a,b)=>b.ts-a.ts);
+  const feed=$('#dashFeed');
+  if(!events.length){
+    feed.innerHTML='<div class="dash-empty">No movement recorded yet.</div>';
+  } else {
+    feed.innerHTML=events.slice(0,40).map(e=>{
+      const from=e.from==null?'<i>start</i>':'<b>'+esc(e.fromLabel)+'</b>';
+      const to=e.to==null?'<i>left</i>':'<b>'+esc(e.toLabel)+'</b>';
+      return `<div class="feed-row">
+        <span class="f-name">${esc(e.name)}</span>
+        <span class="f-move">${from} → ${to}</span>
+        <span class="f-time">${timeAgo(e.ts)}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+/* ─── LAYOUT ─── */
+function layout(n){
+  const p={
+    2:[[22,36],[60,36]],3:[[16,28],[50,52],[72,24]],
+    4:[[14,20],[62,16],[14,60],[62,60]],5:[[12,16],[56,12],[34,42],[12,68],[60,66]],
+    6:[[10,14],[40,10],[70,18],[12,60],[44,64],[72,56]],
+    7:[[8,12],[38,8],[68,14],[10,42],[56,42],[16,70],[60,70]],
+    8:[[8,10],[36,6],[64,12],[8,38],[62,36],[10,66],[38,70],[68,66]],
+    9:[[6,8],[32,4],[62,10],[6,34],[36,38],[66,32],[8,62],[36,66],[66,60]],
+    10:[[6,6],[30,2],[60,8],[6,32],[34,36],[64,30],[6,60],[32,64],[62,58],[36,84]],
+    11:[[4,4],[28,0],[56,4],[4,28],[32,32],[60,26],[4,56],[28,60],[58,54],[16,78],[48,80]],
+    12:[[4,2],[26,0],[52,2],[4,26],[28,30],[56,24],[4,54],[26,58],[54,52],[8,76],[34,78],[60,72]],
+  };
+  return p[n]||p[6];
+}
+
+// Bonus stations go around the outer edge — positions beyond the main layout
+function bonusPos(idx){
+  // Place bonus stations along the bottom, slightly overlapping
+  const margin=[10,22,34,46,58,70];
+  return [margin[idx%margin.length]||10, 88];
+}
+
+/* ─── REFRESH ─── */
+async function refresh(){
+  // Sync config
+  const fresh=await sGet(K_CFG());
+  if(fresh){if(fresh.theme!==cfg.theme)applyTheme(fresh.theme);cfg=Object.assign(cfg,fresh);}
+  if(!me.isTeacher)applyTheme(cfg.theme);
+  $('#mapTitle').textContent=cfg.title;
+
+  // Sync bonus stations
+  const freshBonus=await sGet(K_BONUS());
+  if(freshBonus)bonusStations=freshBonus;
+
+  // Check for new invite (students only)
+  if(!me.isTeacher){
+    const inv=await sGet(K_INVITE());
+    const ib=$('#inviteBanner');
+    if(inv&&inv.bonusId&&inv.bonusId!==lastInviteId){
+      ib.classList.remove('hide');
+      ib.innerHTML=`🚀 New station added: <strong>${esc(inv.name)}</strong> — <button class="btn btn-purple btn-sm" data-bid="${esc(inv.bonusId)}">Join now</button>`;
+      const jb=ib.querySelector('button[data-bid]');
+      if(jb)jb.onclick=()=>goToInvite(jb.dataset.bid);
+    } else {
+      ib.classList.add('hide');
+    }
+  }
+
+  // Load students
+  const keys=await sList('stu:'+classCode+':');
+  const students=[];
+  for(const k of keys){const s=await sGet(k);if(s)students.push(s);}
+  const byStation={};
+  students.forEach(s=>{if(s.station)(byStation[s.station]=byStation[s.station]||[]).push(s);});
+
+  // Help banner (teacher)
+  const helpers=students.filter(s=>s.status==='help');
+  const hb=$('#helpBanner');
+  if(me.isTeacher&&helpers.length){
+    hb.classList.remove('hide');
+    hb.innerHTML='❓ '+helpers.map(s=>{
+      let sl; if(typeof s.station==='string'&&s.station.startsWith('b')){const b=bonusStations.find(x=>x.id===s.station);sl=b?b.name:'Bonus';}else{sl=stationLabel(s.station,cfg.numStations);}
+      return esc(s.name)+' ('+sl+')';
+    }).join(' · ')+' need clarification!';
+  } else hb.classList.add('hide');
+
+  // Card banner
+  const carders=students.filter(s=>s.card&&s.card!=='none');
+  const cb=$('#cardBanner');
+  if(carders.length){
+    cb.classList.remove('hide');
+    cb.innerHTML='🃏 '+carders.map(s=>esc(s.name)+(s.card==='group'?' (group)':'')+' — '+stationLabel(s.station,cfg.numStations)).join(' · ');
+  } else cb.classList.add('hide');
+
+  // Chat banner
+  const chatB=$('#chatBanner');
+  if(me.isTeacher){
+    const waiting=[];
+    for(const s of students){const c=await getChat(s.name);const last=c.messages[c.messages.length-1];if(last&&last.from==='student')waiting.push(s.name);}
+    if(waiting.length){
+      chatB.classList.remove('hide');
+      chatB.innerHTML='💬 Messages from: '+waiting.map(n=>`<a href="#" data-n="${encodeURIComponent(n)}">${esc(n)}</a>`).join(', ');
+      chatB.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();openTeacherChat(decodeURIComponent(a.dataset.n));});
+    } else chatB.classList.add('hide');
+  } else chatB.classList.add('hide');
+
+  // Draw floor
+  const pos=layout(cfg.numStations);
+  const floor=$('#floor'); floor.innerHTML='';
+
+  // Size the floor so the lowest-positioned stations are never clipped.
+  // Station cards are ~172px wide and roughly ~150px tall; the largest top%
+  // used by the layout/bonus rows is ~88%, so we need height such that
+  // 0.88*H + cardHeight fits comfortably.
+  const usedTops=pos.slice(0,cfg.numStations).map(p=>p[1]);
+  if(bonusStations.length)usedTops.push(88);
+  const maxTop=Math.max(36,...usedTops);
+  const CARD_H=170, PAD=40;
+  const floorH=Math.max(580,Math.round((CARD_H+PAD)/(1-maxTop/100)));
+  floor.style.setProperty('--floor-h',floorH+'px');
+  for(let i=0;i<cfg.numStations;i++){
+    const idx=i+1;
+    const occ=byStation[idx]||[];
+    const hasHelp=me.isTeacher&&occ.some(s=>s.status==='help');
+    const hasCard=occ.some(s=>s.card&&s.card!=='none');
+    const allDone=occ.length>0&&occ.every(s=>s.status==='done');
+    const isFinal=idx===cfg.numStations;
+    const el=document.createElement('div');
+    el.className='station'+(hasHelp?' has-help':'')+(hasCard&&!hasHelp?' has-card':'')+(isFinal?' is-final':'');
+    if(pos[i]){el.style.left=pos[i][0]+'%';el.style.top=pos[i][1]+'%';}
+    el.style.borderTopColor=hasHelp?'var(--accent2)':hasCard?'var(--blue)':occ.length?(allDone?'var(--go)':'var(--warn)'):'rgba(255,255,255,.15)';
+    const chips=occ.map(s=>{
+      const mine=(!me.isTeacher&&s.name===me.name)?' chip-me':'';
+      let st=s.status; if(!me.isTeacher&&st==='help')st='busy';
+      const cardMark=(s.card&&s.card!=='none')?' 🃏':'';
+      const clk=me.isTeacher?` chip-clickable" data-n="${encodeURIComponent(s.name)}`:'';
+      return `<span class="chip chip-${st}${mine}${clk}">${esc(s.name)}${cardMark}</span>`;
+    }).join('')||'<span style="font-size:10px;opacity:.3">empty</span>';
+    el.innerHTML=`${occ.length?`<span class="station-cnt">${occ.length}</span>`:''}
+      ${me.isTeacher?`<button class="station-edit" data-sidx="${idx}" title="Rename station">✎</button>`:''}
+      <div class="station-kicker">${stationKicker(idx,cfg.numStations)}</div>
+      <div class="station-label">${esc(stationLabel(idx,cfg.numStations))}</div>
+      <div class="station-occ">${chips}</div>`;
+    if(!me.isTeacher){el.onclick=()=>openTask(idx,false,null);}
+    else{
+      const eb=el.querySelector('.station-edit');
+      if(eb)eb.onclick=e=>{e.stopPropagation();renameStation(idx);};
+      el.querySelectorAll('.chip-clickable').forEach(ch=>{ch.onclick=e=>{e.stopPropagation();openTeacherChat(decodeURIComponent(ch.dataset.n));};});
+    }
+    floor.appendChild(el);
+  }
+
+  // Bonus stations
+  bonusStations.forEach((b,bi)=>{
+    const occ=byStation[b.id]||[];
+    const hasHelp=me.isTeacher&&occ.some(s=>s.status==='help');
+    const el=document.createElement('div');
+    el.className='station is-bonus'+(hasHelp?' has-help':'');
+    const bp=bonusPos(bi);
+    el.style.left=bp[0]+'%'; el.style.top=bp[1]+'%';
+    el.style.borderTopColor='var(--purple)';
+    const chips=occ.map(s=>{
+      const mine=(!me.isTeacher&&s.name===me.name)?' chip-me':'';
+      let st=s.status; if(!me.isTeacher&&st==='help')st='busy';
+      const clk=me.isTeacher?` chip-clickable" data-n="${encodeURIComponent(s.name)}`:'';
+      return `<span class="chip chip-${st}${mine}${clk}">${esc(s.name)}</span>`;
+    }).join('')||'<span style="font-size:10px;opacity:.3">empty</span>';
+    const taskPreview=b.task?`<div class="station-task-preview">${esc(b.task)}</div>`:'';
+    const delBtn=me.isTeacher?`<button class="station-del" data-bid="${b.id}" title="Remove bonus station">✕</button>`:'';
+    el.innerHTML=`${occ.length?`<span class="station-cnt">${occ.length}</span>`:''}
+      ${delBtn}
+      <div class="station-kicker">✨ BONUS STATION</div>
+      <div class="station-label">${esc(b.name)}</div>
+      ${taskPreview}
+      <div class="station-occ">${chips}</div>`;
+    if(!me.isTeacher){el.onclick=()=>openTask(b.id,true,b);}
+    else{
+      const db=el.querySelector('.station-del');
+      if(db)db.onclick=async(e)=>{e.stopPropagation();if(confirm('Remove "'+b.name+'" bonus station?')){bonusStations=bonusStations.filter(x=>x.id!==b.id);await sSet(K_BONUS(),bonusStations);refresh();}};
+      el.querySelectorAll('.chip-clickable').forEach(ch=>{ch.onclick=e=>{e.stopPropagation();openTeacherChat(decodeURIComponent(ch.dataset.n));};});
+    }
+    floor.appendChild(el);
+  });
+}
+
+/* ─── RENAME A STATION (teacher) ─── */
+async function renameStation(idx){
+  const cur=stationLabel(idx,cfg.numStations);
+  const def=defaultStationLabel(idx,cfg.numStations);
+  const v=prompt('Rename station '+idx+':\n(leave blank to restore the default "'+def+'")',cur);
+  if(v===null)return; // cancelled
+  cfg.stationNames=cfg.stationNames||{};
+  const name=v.trim().slice(0,40);
+  if(!name||name===def){delete cfg.stationNames[idx];}
+  else{cfg.stationNames[idx]=name;}
+  await sSet(K_CFG(),cfg);
+  refresh();
+}
+
+/* ─── GO TO INVITED STATION ─── */
+async function goToInvite(bonusId){
+  const b=bonusStations.find(x=>x.id===bonusId);
+  if(!b)return;
+  lastInviteId=bonusId;
+  $('#inviteBanner').classList.add('hide');
+  await openTask(bonusId,true,b);
+}
+
+/* ─── STUDENT TASK ─── */
+// Resolve a station id (number or bonus "b…") to a human label.
+function labelFor(station){
+  if(station===null||station===undefined)return '—';
+  if(typeof station==='string'&&station.startsWith('b')){
+    const b=bonusStations.find(x=>x.id===station);
+    return b?b.name:'Bonus Station';
+  }
+  return stationLabel(station,cfg.numStations);
+}
+// Append a movement event to the student's movement log (capped to last 50).
+async function logMove(from,to){
+  const log=(await sGet(kMove(me.name)))||[];
+  log.push({from:from??null,to,fromLabel:labelFor(from),toLabel:labelFor(to),ts:Date.now()});
+  if(log.length>50)log.splice(0,log.length-50);
+  await sSet(kMove(me.name),log);
+}
+
+async function openTask(idx,isBonus,bonusData){
+  const rec=await sGet(kStu(me.name));
+  if(rec&&rec.station&&rec.station!==idx){
+    const fromLabel=labelFor(rec.station);
+    const toLabel=isBonus?bonusData.name:stationLabel(idx,cfg.numStations);
+    if(!confirm('Move from "'+fromLabel+'" to "'+toLabel+'"?'))return;
+  }
+  // Record a movement event whenever the student lands on a new station.
+  const prevStation=rec?rec.station:null;
+  if(prevStation!==idx){ await logMove(prevStation,idx); }
+  current.idx=idx; current.isBonus=isBonus;
+  // Dock header
+  $('#dNum').textContent=isBonus?'✨':idx;
+  $('#dName').textContent=isBonus?bonusData.name:stationLabel(idx,cfg.numStations);
+  $('#dWho').textContent=me.name;
+  // Task card
+  const taskText=isBonus&&bonusData.task?bonusData.task:null;
+  if(taskText){$('#dockTaskText').textContent=taskText;$('#dockTaskCard').classList.remove('hide');}
+  else{$('#dockTaskCard').classList.add('hide');}
+  const sameStation=rec&&rec.station===idx;
+  const keepCard=sameStation?(rec.card||'none'):'none';
+  const keepStatus=(sameStation&&rec.status==='done')?'done':'busy';
+  await save(idx,keepStatus,keepCard);
+  paintBanner(keepStatus,keepCard);
+  document.body.classList.add('docked');
+  document.body.classList.remove('station-min');
+  $('#minBtn').textContent='— Minimise';
+  $('#taskDock').classList.remove('hide');
+  loadChat(); refresh();
+}
+
+function paintBanner(status,card){
+  const b=$('#dBanner');
+  let msg=status==='help'?'❓ Teacher notified — your question is queued.'
+        :status==='done'?'✅ Finished — pick your next station!'
+        :'📍 Shown as working here.';
+  if(card&&card!=='none')msg='🃏 Card requested. '+msg;
+  b.className='dock-banner '+(card&&card!=='none'?'card':status);
+  b.textContent=msg;
+}
+
+async function save(station,status,card){await sSet(kStu(me.name),{name:me.name,station,status,card:card||'none',ts:Date.now()});}
+async function currentRec(){return await sGet(kStu(me.name))||{station:current.idx,status:'busy',card:'none'};}
+
+$('#aWork').onclick   =async()=>{const r=await currentRec();await save(current.idx,'busy',r.card);paintBanner('busy',r.card);refresh();};
+$('#aHelp').onclick   =async()=>{const r=await currentRec();await save(current.idx,'help',r.card);paintBanner('help',r.card);refresh();};
+$('#aCardMe').onclick =async()=>{const r=await currentRec();await save(current.idx,r.status,'me');paintBanner(r.status,'me');refresh();};
+$('#aCardGroup').onclick=async()=>{const r=await currentRec();await save(current.idx,r.status,'group');paintBanner(r.status,'group');refresh();};
+$('#aDone').onclick   =async()=>{const r=await currentRec();await save(current.idx,'done',r.card);paintBanner('done',r.card);refresh();};
+$('#aNext').onclick   =()=>{closeDock();refresh();};
+$('#aLeave').onclick  =async()=>{
+  const rec=await sGet(kStu(me.name));
+  if(rec&&rec.station===current.idx){
+    await logMove(rec.station,null);
+    await sSet(kStu(me.name),{name:me.name,station:null,status:'idle',card:'none',ts:Date.now()});
+  }
+  closeDock();refresh();
+};
+function closeDock(){$('#taskDock').classList.add('hide');document.body.classList.remove('docked','station-min');}
+$('#minBtn').onclick=()=>{const on=document.body.classList.toggle('station-min');$('#minBtn').textContent=on?'▣ Expand':'— Minimise';};
+
+/* ─── CHAT ─── */
+async function getChat(name){return(await sGet(kChat(name)))||{messages:[]};}
+function renderChatLog(el,messages,isStudent){
+  if(!messages.length){el.innerHTML='<div class="chat-empty">No messages yet 👋</div>';return;}
+  el.innerHTML=messages.map(m=>{
+    const fromMe=isStudent?m.from==='student':m.from==='teacher';
+    const who=m.from==='teacher'?'Teacher':esc(m.fromName||'Student');
+    return `<div class="msg ${fromMe?'me':'them'}"><span class="mfrom">${who}</span>${esc(m.text)}</div>`;
+  }).join('');
+  el.scrollTop=el.scrollHeight;
+}
+async function loadChat(){const c=await getChat(me.name);renderChatLog($('#chatLog'),c.messages,true);}
+$('#chatSend').onclick=studentSend;
+$('#chatText').onkeydown=e=>{if(e.key==='Enter')studentSend();};
+async function studentSend(){
+  const t=$('#chatText').value.trim();if(!t)return;$('#chatText').value='';
+  const c=await getChat(me.name);c.messages.push({from:'student',fromName:me.name,text:t,ts:Date.now()});
+  await sSet(kChat(me.name),c);renderChatLog($('#chatLog'),c.messages,true);
+}
+async function openTeacherChat(name){
+  chatTarget=name;lastChatSig='';$('#tChatName').textContent=name;
+  $('#teacherChat').classList.remove('hide');
+  const c=await getChat(name);renderChatLog($('#tChatLog'),c.messages,false);$('#tChatText').focus();
+}
+$('#tChatClose').onclick=()=>{$('#teacherChat').classList.add('hide');chatTarget=null;};
+$('#tChatSend').onclick=teacherSend;
+$('#tChatText').onkeydown=e=>{if(e.key==='Enter')teacherSend();};
+async function teacherSend(){
+  if(!chatTarget)return;const t=$('#tChatText').value.trim();if(!t)return;$('#tChatText').value='';
+  const c=await getChat(chatTarget);c.messages.push({from:'teacher',text:t,ts:Date.now()});
+  await sSet(kChat(chatTarget),c);renderChatLog($('#tChatLog'),c.messages,false);
+}
+
+/* ─── POLLING ─── */
+function startPoll(){stopPoll();poll=setInterval(async()=>{await refresh();await pollChat();if(dashOpen)await renderDashboard();},2500);}
+function stopPoll(){if(poll){clearInterval(poll);poll=null;}}
+async function pollChat(){
+  if(!me.isTeacher&&document.body.classList.contains('docked')){
+    const c=await getChat(me.name);const sig=c.messages.map(m=>m.ts).join(',');
+    if(sig!==lastChatSig){lastChatSig=sig;renderChatLog($('#chatLog'),c.messages,true);}
+  }
+  if(me.isTeacher&&chatTarget&&!$('#teacherChat').classList.contains('hide')){
+    const c=await getChat(chatTarget);const sig=c.messages.map(m=>m.ts).join(',');
+    if(sig!==lastChatSig){lastChatSig=sig;renderChatLog($('#tChatLog'),c.messages,false);}
+  }
+}
+
+/* ─── INIT ─── */
+show('view-login');
+
+// Surface Firebase config problems clearly on the login screen.
+function cmCheckBackend(){
+  const err=$('#loginErr');
+  if(!fbReady()){
+    const msg=fbError()||'Connecting…';
+    if(/not filled in/i.test(msg)){
+      err.textContent='⚙️ Setup needed: paste your Firebase config into this file (see the comment at the top of the file).';
+    } else if(msg!=='Connecting…'){
+      err.textContent='⚠️ Can\u2019t reach the database: '+msg;
+    }
+  } else {
+    // clear any stale "connecting" note once ready
+    if(err.textContent.startsWith('⚙️')||err.textContent.startsWith('⚠️'))err.textContent='';
+  }
+}
+// Re-check once the Firebase module finishes loading, and shortly after.
+window.addEventListener('cm-db-ready',cmCheckBackend);
+setTimeout(cmCheckBackend,300);
+setTimeout(cmCheckBackend,1500);
+
+</script>
+</body>
+</html>
